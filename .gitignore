@@ -52,3 +52,6 @@ app.*.map.json
 .env
 .env.*
 !.env.example
+# Local notes & demo txt files (keep CMakeLists.txt for Flutter builds)
+*.txt
+!CMakeLists.txt
