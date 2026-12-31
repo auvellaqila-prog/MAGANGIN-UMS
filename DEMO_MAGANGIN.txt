@@ -1,242 +1,197 @@
 ====================================================================
-DATA AKUN & ALUR DEMO END-TO-END MAGANGIN-UMS (5 ROLE)
+PANDUAN & ALUR DEMO MAGANGIN-UMS (5 ROLE — SUPABASE LIVE)
 ====================================================================
 
 LINK WEB LOKAL:
 http://127.0.0.1:8080/
 (Membuka web/index.html yang terhubung ke Supabase jpvmfcysamqwzqevoflf)
 
-STATUS DATABASE: SUDAH SIAP (100% TERVERIFIKASI)
-- schema.sql & seed_profiles.sql sudah dijalankan di magangin-ums
-  (jpvmfcysamqwzqevoflf) — semua 11 tabel web, RLS, trigger, bucket
-  privat Storage "magangin-files", dan Realtime sudah aktif.
-
 --------------------------------------------------------------------
-DAFTAR AKUN LOGIN (SESUAI DATABASE jpvmfcysamqwzqevoflf)
+1. DAFTAR AKUN LOGIN (SESUAI DATABASE jpvmfcysamqwzqevoflf)
 --------------------------------------------------------------------
 Catatan:
-- Sandi tidak disimpan di file ini (terenkripsi di Supabase Auth).
-  Gunakan sandi masing-masing akun dari Authentication -> Users.
-- Form login web saat ini menerima password angka maks. 8 digit
-  (pattern="[0-9]{1,8}", maxlength="8").
+- Sandi asli tersimpan terenkripsi di auth.users (tidak ditulis di file ini).
+- Form login web menerima PASSWORD ANGKA maks. 8 digit
+  (inputmode="numeric", maxlength="8", pattern="[0-9]{1,8}").
+- Buka tiap role di PROFIL CHROME / BROWSER BERBEDA (bukan sekadar tab baru),
+  supaya sesi login tidak saling menimpa.
 
-No | Role DB (enum) | Dropdown Web | Nama                | Email / Username      | NIM / NIDN       | Sandi
----|----------------|--------------|---------------------|-----------------------|------------------|-----------------------
-1  | admin          | Admin        | Admin Magang        | admin@gmail.com       | -                | <isi sandi akun admin>
-2  | kaprodi        | Kaprodi      | Kaprodi Informatika | kaprodi@gmail.com     | -                | <isi sandi akun kaprodi>
-3  | mahasiswa      | Mahasiswa    | Nadia Putri         | nadia@gmail.com       | NIM 20220104001  | <isi sandi akun nadia>
-4  | mahasiswa      | Mahasiswa    | Tiara Amelia        | mahasiswa@gmail.com   | NIM 20220104017  | <isi sandi akun tiara>
-5  | doslap         | Doslap       | Budi Hartono        | doslap@gmail.com      | -                | <isi sandi akun doslap>
-6  | dospem         | Dospem       | Dr. Rina Handayani  | dospem@gmail.com      | NIDN 0612048801  | <isi sandi akun dospem>
+No | Role DB    | Dropdown Web | Nama                | Email               | Sandi
+---|------------|--------------|---------------------|---------------------|------------------
+1  | admin      | Admin        | Admin Magang        | admin@gmail.com     | <isi sandi akun>
+2  | kaprodi    | Kaprodi      | Kaprodi Informatika | kaprodi@gmail.com   | <isi sandi akun>
+3  | mahasiswa  | Mahasiswa    | Nadia Putri         | nadia@gmail.com     | <isi sandi akun>
+4  | mahasiswa  | Mahasiswa    | Tiara Amelia        | mahasiswa@gmail.com | <isi sandi akun>
+5  | doslap     | Doslap       | Budi Hartono        | doslap@gmail.com    | <isi sandi akun>
+6  | dospem     | Dospem       | Dr. Rina Handayani  | dospem@gmail.com    | <isi sandi akun>
 
-Relasi bimbingan (public.pembimbing_mahasiswa):
-- Nadia Putri (nadia@gmail.com)       -> Dr. Rina Handayani & Budi Hartono
-- Tiara Amelia (mahasiswa@gmail.com)  -> Dr. Rina Handayani & Budi Hartono
+Relasi bimbingan yang sudah aktif di public.pembimbing_mahasiswa:
+- Nadia Putri (nadia@gmail.com)    -> Dr. Rina Handayani & Budi Hartono
+- Tiara Amelia (mahasiswa@gmail.com) -> Dr. Rina Handayani & Budi Hartono
 
-====================================================================
-ALUR DEMO 1 — ADMIN (Dropdown Role: Admin)
-====================================================================
-Login:
-  Username : admin@gmail.com
-  Password : <sandi akun admin>
-  Role     : Admin
+--------------------------------------------------------------------
+2. LOKASI PENYIMPANAN FOTO & DOKUMEN (SUPABASE STORAGE + DATABASE)
+--------------------------------------------------------------------
+Semua file asli tersimpan di bucket PRIVAT Storage: `magangin-files`
+(path: `{mahasiswa_uid}/{folder}/{timestamp}_{nama_file}`), bukan di kolom
+biner tabel. Database menyimpan metadata path/nama/ukuran file:
 
-Langkah:
-1. Buka menu "Kelola Peluang" -> klik "+ Tambah peluang".
-2. Tambahkan Lowongan 1 (AKTIF — harus tampil di Mahasiswa):
-   - Posisi / proyek        : Web Developer Intern
-   - Bidang                 : Informatika
-   - Nama perusahaan / mitra: PT Nusantara Teknologi
-   - Lokasi                 : Surakarta (Hybrid)
-   - Kontak                 : hr@nusantaratek.id
-   - Durasi                 : 5 bulan
-   - Kuota                  : 3
-   - Batas pendaftaran      : 2027-01-20
-   - Deskripsi              : Membantu pengembangan dan pengujian aplikasi web internal berbasis REST API.
-   - Kualifikasi (per baris):
-       Mahasiswa aktif Informatika
-       Memahami dasar HTML, CSS, dan JavaScript
-   - Tugas (per baris):
-       Membangun komponen halaman web
-       Membuat dokumentasi API dan pengujian fitur
-   - Dokumen (per baris):
-       CV terbaru
-       Transkrip nilai
-   - Status publikasi       : Aktif
-   -> Klik "Simpan peluang".
+1) Foto / bukti logbook (JPG, PNG, PDF — maks. 5 MB)
+   - Storage : magangin-files/{uid}/logbook/...
+   - DB      : public.logbook (bukti_path, bukti_name, bukti_size)
+   - Tampil  : preview foto langsung (JPG/PNG) + tombol Lihat / Unduh di
+               Mahasiswa, Dr. Rina (Dospem), dan Budi (Doslap).
+2) Dokumen pengajuan (PDF — maks. 5 MB)
+   - Storage : magangin-files/{uid}/pengajuan/...
+   - DB      : public.pengajuan_magang (surat_pengantar_path/name,
+               surat_penerimaan_path/name)
+   - Tampil  : tombol Lihat / Unduh di Mahasiswa & Kaprodi.
+3) Laporan akhir (PDF, DOC, DOCX — maks. 10 MB)
+   - Storage : magangin-files/{uid}/laporan/...
+   - DB      : public.laporan (file_path, nama_file, tipe_file, ukuran_file, versi)
+   - Tampil  : tombol Lihat file / Unduh file di Mahasiswa, Dospem, & Doslap.
+4) Lampiran chat Konsultasi
+   - BELUM tersedia (tombol ikon klip masih menampilkan notifikasi).
+5) Generator PDF surat otomatis
+   - BELUM tersedia (public.surat_magang menyimpan status proses `Diproses`).
 
-3. Tambahkan Lowongan 2 (DRAFT — TIDAK boleh tampil di Mahasiswa):
-   - Posisi / proyek        : UI/UX Research Intern
-   - Bidang                 : Desain Produk
-   - Nama perusahaan / mitra: Studio Digital Solo
-   - Batas pendaftaran      : 2027-02-10
-   - Status publikasi       : Draft
-   -> Klik "Simpan peluang".
+Keamanan RLS Storage `magangin-files`:
+- Mahasiswa hanya bisa upload & membaca folder miliknya sendiri.
+- Tiara TIDAK bisa melihat atau upload file ke folder Nadia.
+- Dr. Rina, Budi, Kaprodi, dan Admin dapat membaca file sesuai relasi bimbingan.
 
-Yang dicek:
-- Dashboard Admin: 2 total lowongan (1 aktif, 1 draft), 2 mitra,
-  batas pendaftaran terdekat 20 Jan 2027.
-- Rekap Data cocok dengan Kelola Peluang.
-- Di tab Mahasiswa hanya tampil "Web Developer Intern" (tanpa refresh).
-- Coba Edit lalu Hapus lowongan Draft ("UI/UX Research Intern").
+--------------------------------------------------------------------
+3. PERSIAPAN SEBELUM TAMPIL
+--------------------------------------------------------------------
+1. Pastikan schema.sql & seed_profiles.sql sudah dijalankan di Supabase
+   (sudah terpasang di proyek jpvmfcysamqwzqevoflf).
+2. Siapkan 3 file uji kecil:
+   - 1 file PDF kecil (< 5 MB) untuk Surat Pengantar Magang
+   - 1 file FOTO JPG/PNG kecil (< 5 MB) untuk bukti Logbook
+   - 1 file PDF kecil (< 10 MB) untuk Laporan Akhir
+3. Pastikan akun Nadia belum memiliki nilai final di public.penilaian.
+   Gunakan Tiara Amelia (mahasiswa@gmail.com) sebagai cadangan.
+4. Login semua akun pada profil Chrome/browser yang berbeda sebelum mulai.
+5. Latihan penuh satu kali (terutama cek update Realtime tanpa refresh) dan
+   rekam layar sebagai cadangan bila koneksi internet bermasalah.
 
-====================================================================
-ALUR DEMO 2 — MAHASISWA: NADIA PUTRI (Dropdown Role: Mahasiswa)
-====================================================================
-Login:
-  Username : nadia@gmail.com
-  Password : <sandi akun nadia>
-  Role     : Mahasiswa
+--------------------------------------------------------------------
+4. ALUR DEMO CEPAT (~7 MENIT — 9 LANGKAH)
+--------------------------------------------------------------------
+No | Role                | Yang diklik                                             | Poin utama
+---|---------------------|---------------------------------------------------------|---------------------------------------------------------
+1  | Admin               | Kelola Peluang -> tambah Draft -> edit jadi Aktif       | Mahasiswa hanya melihat lowongan yang sudah Aktif
+2  | Nadia (Mahasiswa)   | Peluang Magang -> Ajukan -> isi form + upload PDF       | Lowongan muncul otomatis & pengajuan masuk Kaprodi
+3  | Kaprodi             | Verifikasi -> Lihat PDF -> Setujui + catatan -> Surat   | Hanya pengajuan disetujui yang bisa diproses suratnya
+4  | Nadia (Mahasiswa)   | Cek status -> isi Logbook + upload FOTO -> kirim chat   | Status Kaprodi, foto bukti, & chat masuk real-time
+5  | Dr. Rina (Dospem)   | Balas chat -> buka Logbook -> lihat preview FOTO        | Dosen memantau chat & bukti kegiatan di satu tempat
+6  | Nadia (Mahasiswa)   | Laporan & Nilai -> unggah Laporan Akhir (PDF)           | File asli tersimpan di Storage (tahap 1/4: Diunggah)
+7  | Dr. Rina (Dospem)   | Buka file -> Setujui -> atur jadwal seminar HARI INI    | Status jadi Disetujui Dosen -> diteruskan ke Doslap
+8  | Budi (Doslap)       | Cek Logbook + foto -> Setujui laporan -> nilai lapangan | Status jadi Siap Seminar & nilai lapangan FINAL
+9  | Dr. Rina -> Nadia   | Isi nilai seminar hari ini -> buka Laporan & Nilai      | Status akhir Selesai Seminar & kedua nilai FINAL tampil
 
-Langkah:
-1. Menu "Peluang Magang":
-   - Pastikan hanya lowongan Aktif ("Web Developer Intern") yang tampil.
-   - Klik "Lihat detail" -> "Ajukan".
+Catatan alur langkah 7 -> 8 -> 9:
+- Saat Dr. Rina mengatur jadwal seminar hari ini di langkah 7 (sebelum Budi
+  menyetujui laporan), status tetap `Disetujui Dosen` agar Budi bisa
+  menyetujui di langkah 8.
+- Begitu Budi menyetujui di langkah 8, status otomatis naik ke `Siap Seminar`.
+- Begitu Dr. Rina menyimpan nilai seminar di langkah 9, status otomatis naik
+  ke `Selesai Seminar`.
 
-2. Menu "Pengajuan Saya" (upload PDF maks. 5 MB):
-   - Nama perusahaan   : PT Nusantara Teknologi
-   - Bidang / proyek   : Web Developer Intern
-   - Alamat            : Jl. Slamet Riyadi No. 120, Surakarta
-   - Kontak perusahaan : hr@nusantaratek.id
-   - Nama pembimbing   : Budi Hartono
-   - Kontak pembimbing : 081234567890
-   - Mulai             : 2027-01
-   - Selesai           : 2027-05
-   - Rencana kegiatan  : Mengembangkan modul dashboard magang, melakukan integrasi API, pengujian fungsional, dan dokumentasi teknis.
-   - Upload PDF wajib  : Surat Pengantar Magang
-   -> Klik "Kirim Pengajuan".
+--------------------------------------------------------------------
+5. ALUR DEMO LENGKAP (DATA CONTOH UJI)
+--------------------------------------------------------------------
 
-3. Menu "Logbook":
-   - Tanggal           : 2026-12-31
-   - Judul aktivitas   : Setup integrasi API dan autentikasi
-   - Deskripsi         : Menghubungkan endpoint profil pengguna dengan database dan memverifikasi alur login.
-   - Bukti kegiatan    : Upload JPG / PNG / PDF (maks. 5 MB)
-   -> Klik "Kirim Logbook".
+A. ADMIN (admin@gmail.com | Dropdown: Admin)
+   1. Lowongan 1 (Aktif — tampil di Mahasiswa):
+      - Posisi / proyek        : Web Developer Intern
+      - Bidang                 : Informatika
+      - Nama perusahaan / mitra: PT Nusantara Teknologi
+      - Lokasi                 : Surakarta (Hybrid)
+      - Kontak                 : hr@nusantaratek.id
+      - Durasi                 : 5 bulan
+      - Kuota                  : 3
+      - Batas pendaftaran      : 2027-01-20
+      - Deskripsi              : Membantu pengembangan dan pengujian aplikasi web internal berbasis REST API.
+      - Kualifikasi (per baris): Mahasiswa aktif Informatika / Memahami dasar HTML, CSS, dan JavaScript
+      - Tugas (per baris)      : Membangun komponen halaman web / Membuat dokumentasi API dan pengujian fitur
+      - Dokumen (per baris)    : CV terbaru / Transkrip nilai
+      - Status publikasi       : Draft dulu (cek tidak muncul di Nadia), lalu Edit -> Aktif.
+   2. Lowongan 2 (opsional Draft — uji tidak tampil di Nadia):
+      - Posisi / proyek        : UI/UX Research Intern
+      - Bidang                 : Desain Produk
+      - Nama perusahaan / mitra: Studio Digital Solo
+      - Batas pendaftaran      : 2027-02-10
+      - Status publikasi       : Draft
 
-4. Menu "Konsultasi":
-   - Pesan: Selamat siang Bu Rina, saya sudah mengirim pengajuan dan logbook pertama. Mohon arahan untuk struktur laporan akhir.
-   -> Cek pesan Nadia tampil di KANAN.
+B. NADIA PUTRI (nadia@gmail.com | Dropdown: Mahasiswa)
+   1. Peluang Magang: pastikan hanya "Web Developer Intern" tampil -> Lihat detail -> Ajukan.
+   2. Pengajuan Saya:
+      - Nama perusahaan   : PT Nusantara Teknologi
+      - Bidang / proyek   : Web Developer Intern
+      - Alamat            : Jl. Slamet Riyadi No. 120, Surakarta
+      - Kontak perusahaan : hr@nusantaratek.id
+      - Nama pembimbing   : Budi Hartono
+      - Kontak pembimbing : 081234567890
+      - Mulai / Selesai   : 2027-01 s.d. 2027-05
+      - Rencana kegiatan  : Mengembangkan modul dashboard magang, integrasi API, pengujian fungsional, dan dokumentasi teknis.
+      - Upload PDF wajib  : Surat Pengantar Magang (< 5 MB)
+      -> Kirim Pengajuan.
+   3. Logbook:
+      - Tanggal           : 2026-12-31
+      - Judul aktivitas   : Setup integrasi API dan autentikasi
+      - Deskripsi         : Menghubungkan endpoint profil pengguna dengan database dan memverifikasi alur login.
+      - Bukti kegiatan    : Upload foto JPG / PNG (< 5 MB)
+      -> Kirim Logbook -> klik Lihat Detail untuk cek preview foto.
+   4. Konsultasi:
+      - Pesan: Selamat siang Bu Rina, saya sudah mengirim pengajuan dan logbook pertama. Mohon arahan untuk struktur laporan akhir.
+      -> Cek pesan tampil di KANAN.
+   5. Laporan & Nilai:
+      - File PDF (< 10 MB), catatan: Pengumpulan laporan versi 1 untuk ditinjau dosen pembimbing.
+      -> Unggah laporan (status: Diunggah).
 
-5. Menu "Laporan & Nilai":
-   - File    : Upload PDF / DOC / DOCX (maks. 10 MB)
-   - Catatan : Pengumpulan laporan versi 1 untuk ditinjau dosen pembimbing.
-   -> Klik "Unggah laporan". Cek status berubah jadi "Diunggah" (tahap 1/4).
+C. KAPRODI (kaprodi@gmail.com | Dropdown: Kaprodi)
+   1. Verifikasi Pengajuan -> pilih Nadia -> Lihat / Unduh PDF.
+   2. (Opsional uji revisi) Minta Perbaikan:
+      "Mohon perjelas nama divisi dan target mingguan pada rencana kegiatan."
+      -> Di Nadia, klik Kirim Perbaikan -> status kembali Menunggu Verifikasi.
+   3. Setujui dengan catatan:
+      "Dokumen lengkap dan disetujui. Silakan lanjutkan kegiatan magang."
+      (otomatis membuat penempatan_magang & memperbarui pembimbing_mahasiswa).
+   4. Pengelolaan Surat -> Proses Pengantar & Proses Surat Tugas -> refresh untuk memastikan tersimpan.
 
-====================================================================
-ALUR DEMO 3 — KAPRODI (Dropdown Role: Kaprodi)
-====================================================================
-Login:
-  Username : kaprodi@gmail.com
-  Password : <sandi akun kaprodi>
-  Role     : Kaprodi
+D. CEK ISOLASI TIARA AMELIA (mahasiswa@gmail.com | Dropdown: Mahasiswa)
+   - Pastikan Dashboard, Pengajuan, Logbook, Konsultasi, dan Laporan Tiara
+     TIDAK menampilkan data milik Nadia Putri.
 
-Langkah:
-1. Menu "Verifikasi Pengajuan":
-   - Pilih pengajuan Nadia Putri.
-   - Klik "Lihat" / "Unduh" pada dokumen PDF (cek Supabase Storage).
-   - Uji "Minta Perbaikan" dengan catatan:
-       Mohon perjelas nama divisi dan target mingguan pada rencana kegiatan.
-   - Cek di tab Nadia: status "Perlu Perbaikan" + catatan Kaprodi tampil.
-   - Di tab Nadia, klik "Kirim Perbaikan" -> di tab Kaprodi otomatis kembali
-     ke "Menunggu Verifikasi".
-   - Klik "Setujui" dengan catatan:
-       Dokumen lengkap dan disetujui. Silakan lanjutkan kegiatan magang.
+E. DR. RINA HANDAYANI (dospem@gmail.com | Dropdown: Dospem)
+   1. Mahasiswa Bimbingan: hanya tampil Nadia Putri & Tiara Amelia.
+   2. Konsultasi (Nadia): balas
+      "Siang Nadia, silakan fokus pada bagian metodologi dan lampirkan hasil pengujian API di laporan."
+   3. Logbook Mahasiswa: filter Nadia & tanggal 2026-12-31 -> cek preview foto + Lihat/Unduh bukti.
+   4. Review Laporan (Nadia): Lihat/Unduh file.
+      - (Opsional uji revisi) Minta Revisi: "Tambahkan diagram alur sistem pada Bab 3."
+        -> Nadia unggah v2 -> kembali ke Dr. Rina.
+      - Setujui: "Laporan sudah sesuai, silakan lanjut ke persetujuan pembimbing lapangan."
+   5. Penilaian Seminar (Nadia):
+      - Tanggal seminar: 2026-12-31 -> Simpan jadwal.
+      - (Setelah Budi menyetujui laporan) Nilai:
+        Presentasi (40%): 88 | Penguasaan (40%): 85 | Sistematika (20%): 90
+        -> Nilai akhir otomatis: 87.2 (FINAL / terkunci).
 
-2. Menu "Pengelolaan Surat":
-   - Pastikan Nadia otomatis masuk daftar "Mahasiswa Siap Diproses Surat".
-   - Klik "Proses Pengantar", lalu "Proses Surat Tugas".
-   - Refresh halaman -> pastikan keduanya tetap tersimpan dari database.
+F. BUDI HARTONO (doslap@gmail.com | Dropdown: Doslap)
+   1. Dashboard & Aktivitas Mahasiswa: hanya Nadia & Tiara; cek preview foto + Lihat/Unduh bukti.
+   2. Laporan (Nadia, status Disetujui Dosen): Lihat/Unduh file -> catatan:
+      "Seluruh kegiatan dan hasil kerja di perusahaan telah sesuai." -> Setujui laporan.
+   3. Penilaian Lapangan (Nadia):
+      Kedisiplinan + Kehadiran (25%): 90 | Aktivitas + Produktivitas (45%): 88 | Kreativitas (30%): 84
+      -> Nilai akhir otomatis: 87.3 (FINAL / terkunci).
 
-====================================================================
-ALUR DEMO 4 — CEK ISOLASI: TIARA AMELIA (Dropdown Role: Mahasiswa)
-====================================================================
-Login:
-  Username : mahasiswa@gmail.com
-  Password : <sandi akun tiara>
-  Role     : Mahasiswa
-
-Yang dicek:
-- Dashboard, Pengajuan Saya, Logbook, Konsultasi, dan Laporan milik Tiara
-  TIDAK menampilkan data milik Nadia Putri.
-- (Opsional) Tambah logbook Tiara:
-    Tanggal        : 2026-12-31
-    Judul aktivitas: Pembersihan dan validasi dataset
-    Deskripsi      : Memeriksa data duplikat dan memastikan format tanggal sudah seragam.
-
-====================================================================
-ALUR DEMO 5 — DOSEN PEMBIMBING: DR. RINA HANDAYANI (Dropdown: Dospem)
-====================================================================
-Login:
-  Username : dospem@gmail.com
-  Password : <sandi akun dospem>
-  Role     : Dospem
-
-Langkah:
-1. Dashboard & Mahasiswa Bimbingan:
-   - Pastikan HANYA tampil Nadia Putri dan Tiara Amelia.
-   - Cek profil menampilkan mitra, proyek, periode, & pembimbing lapangan (Budi Hartono).
-
-2. Konsultasi (pilih Nadia Putri):
-   - Balasan: Siang Nadia, silakan fokus pada bagian metodologi dan lampirkan hasil pengujian API di laporan.
-   -> Pesan dosen di KANAN, pesan Nadia di KIRI, muncul di tab Nadia tanpa refresh.
-
-3. Logbook Mahasiswa:
-   - Filter per mahasiswa (Nadia / Tiara) & tanggal 2026-12-31.
-   - Klik "Lihat bukti" / "Unduh bukti".
-
-4. Review Laporan (pilih Nadia Putri):
-   - Klik "Lihat file" / "Unduh file" (file asli dari Storage).
-   - Klik "Minta Revisi" dengan catatan:
-       Tambahkan diagram alur sistem pada Bab 3.
-   - Di tab Nadia: status "Revisi" -> Nadia unggah ulang (jadi v2, "Diunggah").
-   - Kembali ke Dr. Rina -> klik "Setujui" dengan catatan:
-       Laporan sudah sesuai, silakan lanjut ke persetujuan pembimbing lapangan.
-   -> Status berubah menjadi "Disetujui Dosen".
-
-5. Penilaian Seminar (Nadia Putri):
-   - Atur tanggal seminar: 2026-12-31 -> klik "Simpan jadwal".
-   - Klik "Nilai":
-       Presentasi (40%)          : 88
-       Penguasaan materi (40%)   : 85
-       Sistematika laporan (20%) : 90
-       Catatan                   : Penyampaian jelas dan penguasaan materi baik.
-   -> Nilai akhir otomatis: 87.2 (FINAL / terkunci, tidak bisa diubah).
-
-====================================================================
-ALUR DEMO 6 — PEMBIMBING LAPANGAN: BUDI HARTONO (Dropdown: Doslap)
-====================================================================
-Login:
-  Username : doslap@gmail.com
-  Password : <sandi akun doslap>
-  Role     : Doslap
-
-Langkah:
-1. Dashboard & Aktivitas Mahasiswa:
-   - Pastikan HANYA tampil Nadia Putri dan Tiara Amelia.
-   - Filter per mahasiswa & tanggal 2026-12-31 -> cek deskripsi & "Lihat / Unduh bukti".
-
-2. Laporan (pilih Nadia Putri, status harus "Disetujui Dosen"):
-   - Klik "Lihat file" / "Unduh file" (file asli dari Storage).
-   - Catatan opsional:
-       Seluruh kegiatan dan hasil kerja di perusahaan telah sesuai.
-   - Klik "Setujui laporan" -> status jadi "Disetujui Lapangan"
-     (atau "Selesai Seminar" jika nilai seminar sudah disimpan).
-
-3. Penilaian Lapangan (pilih Nadia Putri):
-   - Kedisiplinan + Kehadiran (25%)             : 90
-   - Aktivitas Kerja Praktik + Produktivitas (45%): 88
-   - Kreativitas (30%)                          : 84
-   - Catatan: Proaktif, disiplin, dan mampu menyelesaikan target tepat waktu.
-   -> Nilai akhir otomatis: 87.3 (FINAL / terkunci, tidak bisa diubah).
-
-====================================================================
-ALUR DEMO 7 — CEK HASIL AKHIR DI TAB NADIA (Dropdown Role: Mahasiswa)
-====================================================================
-Menu "Laporan & Nilai":
-- Status akhir        : Selesai Seminar
-- Catatan dosen       : tampil
-- Catatan lapangan    : tampil
-- Jadwal seminar      : 31 Des 2026
-- Nilai Lapangan      : 87.3 (FINAL)
-- Nilai Seminar       : 87.2 (FINAL)
+G. HASIL AKHIR DI AKUN NADIA (nadia@gmail.com | Dropdown: Mahasiswa)
+   - Status akhir    : Selesai Seminar
+   - Catatan dosen   : tampil
+   - Catatan lapangan: tampil
+   - Jadwal seminar  : 31 Des 2026
+   - Nilai Lapangan  : 87.3 (FINAL)
+   - Nilai Seminar   : 87.2 (FINAL)
 ====================================================================

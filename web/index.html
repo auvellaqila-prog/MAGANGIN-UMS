@@ -496,6 +496,22 @@
     }
     .info-box p { margin-bottom: 6px; }
     .info-box p:last-child { margin-bottom: 0; }
+    .evidence-preview-wrap {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+      padding: 8px;
+      text-align: center;
+    }
+    .evidence-preview-img {
+      display: block;
+      max-width: 100%;
+      max-height: 260px;
+      margin: 0 auto;
+      border-radius: 8px;
+      object-fit: contain;
+    }
     .helper-text { font-size: 12px; color: var(--muted); margin-top: 8px; }
     .form-error { color: #b91c1c; font-size: 12px; grid-column: 1 / -1; margin-bottom: 8px; }
     .card-header-flex {
@@ -2275,23 +2291,80 @@
         .slice(0, 120);
     }
 
+    const signedPreviewCache = new Map();
+
+    function inferStorageContentType(file) {
+      if (file?.type) return file.type;
+      const name = String(file?.name || "").toLowerCase();
+      if (/\.pdf$/.test(name)) return "application/pdf";
+      if (/\.jpe?g$/.test(name)) return "image/jpeg";
+      if (/\.png$/.test(name)) return "image/png";
+      if (/\.doc$/.test(name)) return "application/msword";
+      if (/\.docx$/.test(name)) return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+      return undefined;
+    }
+
+    function isImageStorageFile(path, fileName = "") {
+      return /\.(jpe?g|png)$/i.test(String(fileName || "")) || /\.(jpe?g|png)$/i.test(String(path || ""));
+    }
+
+    function renderEvidencePreviewMarkup(storagePath, fileName = "") {
+      if (!storagePath || !isImageStorageFile(storagePath, fileName)) return "";
+      const cacheKey = `${currentUser?.id || ""}:${storagePath}`;
+      const cached = signedPreviewCache.get(cacheKey);
+      const imgSrc = cached && cached.expiresAt > Date.now() ? cached.url : "";
+      return `<div class="evidence-preview-wrap" ${imgSrc ? "" : "hidden"} data-preview-path="${escapeHtml(storagePath)}" data-preview-name="${escapeHtml(fileName || "bukti")}">
+        <img class="evidence-preview-img" alt="Preview bukti kegiatan: ${escapeHtml(fileName || "foto")}" ${imgSrc ? `src="${escapeHtml(imgSrc)}"` : ""} loading="lazy" />
+      </div>`;
+    }
+
+    async function hydrateEvidencePreviews(root = document) {
+      if (!supabaseClient || !currentUser) return;
+      const containers = root.querySelectorAll(".evidence-preview-wrap[data-preview-path]");
+      for (const box of containers) {
+        const storagePath = box.dataset.previewPath || "";
+        const img = box.querySelector("img");
+        if (!storagePath || !img) continue;
+        const cacheKey = `${currentUser.id}:${storagePath}`;
+        const cached = signedPreviewCache.get(cacheKey);
+        if (cached && cached.expiresAt > Date.now()) {
+          if (img.getAttribute("src") !== cached.url) img.src = cached.url;
+          box.hidden = false;
+          continue;
+        }
+        const { data, error } = await supabaseClient.storage
+          .from(STORAGE_BUCKET)
+          .createSignedUrl(storagePath, 3600);
+        if (error || !data?.signedUrl) {
+          box.hidden = true;
+          continue;
+        }
+        signedPreviewCache.set(cacheKey, { url: data.signedUrl, expiresAt: Date.now() + 50 * 60 * 1000 });
+        if (box.isConnected) {
+          img.src = data.signedUrl;
+          box.hidden = false;
+        }
+      }
+    }
+
     async function uploadFileToStorage(folder, file) {
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (!session) throw new Error("Sesi login sudah berakhir.");
       const safeName = sanitizeStorageFilename(file.name);
       const storagePath = `${session.user.id}/${folder}/${Date.now()}_${safeName}`;
+      const contentType = inferStorageContentType(file);
       const { error } = await supabaseClient.storage
         .from(STORAGE_BUCKET)
         .upload(storagePath, file, {
           upsert: true,
-          contentType: file.type || undefined
+          contentType
         });
       if (error) throw error;
       return {
         path: storagePath,
         name: file.name,
         size: file.size,
-        type: file.type || ""
+        type: contentType || ""
       };
     }
 
@@ -3760,6 +3833,7 @@
       if (r === "kaprodi") c.innerHTML = renderKaprodi(currentPage);
       if (r === "admin") c.innerHTML = renderAdmin(currentPage);
       if (r === "mahasiswa" && currentPage === "logbook") filterLogbookRows();
+      hydrateEvidencePreviews(c);
     }
 
     /* ================= 1. MAHASISWA ================= */
@@ -4414,7 +4488,7 @@
             ${applicationIcon("attach")}<span class="logbook-detail-label">Bukti Kegiatan</span>
             <span class="logbook-detail-value">
               ${escapeHtml(logbook.buktiName || "Bukti kegiatan")}
-              ${logbook.buktiPath ? `<div class="actions" style="margin-top:6px;">
+              ${logbook.buktiPath ? `${renderEvidencePreviewMarkup(logbook.buktiPath, logbook.buktiName)}<div class="actions" style="margin-top:6px;">
                 <button type="button" class="btn btn-outline btn-sm" onclick="openStorageFile(${JSON.stringify(logbook.buktiPath).replace(/"/g, '&quot;')}, ${JSON.stringify(logbook.buktiName || 'bukti').replace(/"/g, '&quot;')}, false)">Lihat</button>
                 <button type="button" class="btn btn-outline btn-sm" onclick="openStorageFile(${JSON.stringify(logbook.buktiPath).replace(/"/g, '&quot;')}, ${JSON.stringify(logbook.buktiName || 'bukti').replace(/"/g, '&quot;')}, true)">Unduh</button>
               </div>` : ""}
@@ -4427,6 +4501,7 @@
       const backdrop = document.getElementById("logbookModalBackdrop");
       backdrop.classList.add("open");
       backdrop.setAttribute("aria-hidden", "false");
+      hydrateEvidencePreviews(dialog);
     }
 
     function openLogbookEdit(id) {
@@ -5285,7 +5360,7 @@
               <p><strong>Catatan mahasiswa:</strong> ${escapeHtml(selected.description || "Tidak ada deskripsi.")}</p>
               ${(selected.buktiName || selected.buktiPath) ? `<p><strong>Bukti kegiatan:</strong> ${escapeHtml(selected.buktiName || "Lampiran")}</p>` : ""}
             </div>
-            ${selected.buktiPath ? `<div class="actions" style="margin-top:10px;">
+            ${selected.buktiPath ? `${renderEvidencePreviewMarkup(selected.buktiPath, selected.buktiName)}<div class="actions" style="margin-top:10px;">
               <button type="button" class="btn btn-outline btn-sm" onclick="openStorageFile(${JSON.stringify(selected.buktiPath).replace(/"/g, '&quot;')}, ${JSON.stringify(selected.buktiName || 'bukti').replace(/"/g, '&quot;')}, false)">Lihat bukti</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="openStorageFile(${JSON.stringify(selected.buktiPath).replace(/"/g, '&quot;')}, ${JSON.stringify(selected.buktiName || 'bukti').replace(/"/g, '&quot;')}, true)">Unduh bukti</button>
             </div>` : ""}
@@ -5837,7 +5912,7 @@
                   <p><strong>Deskripsi kegiatan:</strong> ${escapeHtml(selected.deskripsi || "Tidak ada deskripsi.")}</p>
                   ${(selected.buktiName || selected.buktiPath) ? `<p><strong>Bukti kegiatan:</strong> ${escapeHtml(selected.buktiName || "Lampiran")}</p>` : ""}
                 </div>
-                ${selected.buktiPath ? `<div class="actions" style="margin-top:10px;">
+                ${selected.buktiPath ? `${renderEvidencePreviewMarkup(selected.buktiPath, selected.buktiName)}<div class="actions" style="margin-top:10px;">
                   <button type="button" class="btn btn-outline btn-sm" onclick="openStorageFile(${JSON.stringify(selected.buktiPath).replace(/"/g, '&quot;')}, ${JSON.stringify(selected.buktiName || 'bukti').replace(/"/g, '&quot;')}, false)">Lihat bukti</button>
                   <button type="button" class="btn btn-outline btn-sm" onclick="openStorageFile(${JSON.stringify(selected.buktiPath).replace(/"/g, '&quot;')}, ${JSON.stringify(selected.buktiName || 'bukti').replace(/"/g, '&quot;')}, true)">Unduh bukti</button>
                 </div>` : ""}
@@ -6132,11 +6207,12 @@
           <p><strong>Deskripsi:</strong> ${escapeHtml(activity.deskripsi || "Tidak ada deskripsi.")}</p>
           <p><strong>Bukti kegiatan:</strong> ${escapeHtml(activity.buktiName || "Tidak ada lampiran.")}</p>
         </div>
-        ${activity.buktiPath ? `<div class="actions" style="margin-top:12px;">
+        ${activity.buktiPath ? `${renderEvidencePreviewMarkup(activity.buktiPath, activity.buktiName)}<div class="actions" style="margin-top:12px;">
           <button type="button" class="btn btn-outline btn-sm" onclick="openStorageFile(${JSON.stringify(activity.buktiPath).replace(/"/g, '&quot;')}, ${JSON.stringify(activity.buktiName || 'bukti').replace(/"/g, '&quot;')}, false)">Lihat bukti</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="openStorageFile(${JSON.stringify(activity.buktiPath).replace(/"/g, '&quot;')}, ${JSON.stringify(activity.buktiName || 'bukti').replace(/"/g, '&quot;')}, true)">Unduh bukti</button>
         </div>` : ""}
       `);
+      hydrateEvidencePreviews(document.getElementById("modalBody"));
     }
 
     function saveLapanganState(successMessage) {
