@@ -37,13 +37,14 @@
       color: var(--text);
       line-height: 1.5;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
     /* LOGIN VIEW */
     .login-wrapper {
       min-height: 100vh;
       display: grid;
-      grid-template-columns: minmax(380px, 34%) minmax(0, 1fr);
+      grid-template-columns: minmax(320px, clamp(340px, 36vw, 480px)) minmax(0, 1fr);
       background: #fff;
     }
     .login-hero {
@@ -51,10 +52,10 @@
       position: relative;
       min-height: 100vh;
       background:
-        linear-gradient(135deg, rgba(19, 42, 105, .24), rgba(12, 31, 82, .48)),
+        linear-gradient(135deg, rgba(15, 34, 88, .30), rgba(10, 26, 70, .54)),
         url("assets/ums-login-background.png") left top / cover no-repeat;
       color: #fff;
-      padding: clamp(28px, 5vw, 72px);
+      padding: clamp(24px, 4.5vw, 68px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -191,7 +192,8 @@
       margin-bottom: 10px;
     }
     .role-badge .tag { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: #93c5fd; font-weight: 700; }
-    .role-badge .user { font-size: 13px; font-weight: 600; color: #fff; margin-top: 2px; }
+    .role-badge .user { font-size: 13px; font-weight: 600; color: #fff; margin-top: 2px; overflow-wrap: anywhere; }
+    .sidebar-email { font-size: 10px; color: #94a3b8; margin-top: 2px; overflow-wrap: anywhere; }
     .role-profile-meta { margin-top: 5px; color: #cbd5e1; font-size: 10px; line-height: 1.45; }
     .btn-logout {
       width: 100%;
@@ -210,15 +212,17 @@
     .topbar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 16px 28px;
+      padding: clamp(12px, 1.8vw, 16px) clamp(14px, 2.4vw, 28px);
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px 16px;
     }
-    .topbar-left .title { font-size: 18px; font-weight: 700; }
+    .topbar-left { min-width: 0; flex: 1 1 220px; }
+    .topbar-left .title { font-size: clamp(16px, 2vw, 19px); font-weight: 700; }
     .topbar-left .subtitle { font-size: 13px; color: var(--muted); }
-    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .pill {
       font-size: 12px;
       font-weight: 600;
@@ -226,10 +230,11 @@
       border-radius: 999px;
       background: #eff6ff;
       color: #1d4ed8;
+      white-space: nowrap;
     }
-    .content { padding: 28px; flex: 1; max-width: 1180px; width: 100%; }
+    .content { padding: clamp(14px, 2.4vw, 28px); flex: 1; max-width: 1440px; width: 100%; margin: 0 auto; }
     .footer-note {
-      padding: 14px 28px;
+      padding: 14px clamp(14px, 2.4vw, 28px);
       font-size: 12px;
       color: var(--muted);
       border-top: 1px solid var(--border);
@@ -237,8 +242,9 @@
     }
 
     /* COMPONENTS */
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
-    .grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-bottom: 20px; }
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; margin-bottom: 20px; }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -267,13 +273,87 @@
       box-shadow: inset 0 0 0 1px #6f8be8;
     }
     .admin-dashboard-cards {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
     }
     .dosen-dashboard-cards {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
       gap: 14px;
       margin-bottom: 20px;
+    }
+    .e2e-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+      gap: 12px;
+      margin: 12px 0 16px;
+    }
+    .e2e-kpi-box {
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+    .e2e-kpi-box.done { background: #f0fdf4; border-color: #bbf7d0; }
+    .e2e-kpi-box.warn { background: #fffbeb; border-color: #fde68a; }
+    .e2e-kpi-box.neutral { background: #f8fafc; border-color: var(--border); }
+    .e2e-kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .e2e-kpi-value { font-size: 24px; font-weight: 800; color: var(--text); margin: 4px 0 2px; }
+    .e2e-kpi-note { font-size: 11px; color: var(--muted); }
+    .e2e-stage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .e2e-stage-card {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #fff;
+    }
+    .e2e-stage-name { font-size: 12px; font-weight: 600; color: #334155; }
+    .e2e-stage-counts { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .e2e-stage-counts strong { color: #166534; }
+    .e2e-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 125px;
+    }
+    .e2e-progress-bar {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+    .e2e-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+      transition: width .25s ease;
+    }
+    .e2e-progress-fill.done { background: #16a34a; }
+    .e2e-progress-text { font-size: 12px; font-weight: 700; color: #334155; white-space: nowrap; }
+    .e2e-chip-list { display: flex; flex-wrap: wrap; gap: 5px; }
+    .e2e-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .e2e-chip.done { background: var(--success-bg); color: var(--success-text); }
+    .e2e-chip.progress { background: var(--warn-bg); color: var(--warn-text); }
+    .e2e-chip.pending { background: var(--neutral-bg); color: var(--neutral-text); }
+    .flow-steps-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 12px;
     }
     .dosen-dashboard-cards .card { margin-bottom: 0; }
     .dosen-stat-card {
@@ -417,7 +497,7 @@
     td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     tr:last-child td { border-bottom: none; }
 
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 14px; }
     .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
     .form-group.full { grid-column: 1 / -1; }
     label { font-size: 13px; font-weight: 600; color: #334155; }
@@ -1497,14 +1577,16 @@
     .modal {
       background: #fff;
       border-radius: 14px;
-      width: 100%;
-      max-width: 480px;
-      padding: 24px;
+      width: min(100%, 480px);
+      max-height: calc(100vh - 36px);
+      overflow-y: auto;
+      padding: clamp(16px, 3vw, 24px);
       box-shadow: 0 20px 40px rgba(15,23,42,0.2);
     }
     .modal.modal-wide {
+      width: min(100%, 760px);
       max-width: 760px;
-      max-height: calc(100vh - 40px);
+      max-height: calc(100vh - 36px);
       overflow-y: auto;
     }
     .modal h3 { margin-bottom: 10px; }
@@ -1965,9 +2047,26 @@
     }
     .consult-chat-send .ui-icon { width: 19px; height: 19px; }
 
+    @media (max-width: 1080px) {
+      .app-shell.active { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; }
+      .sidebar-brand { padding: 14px 18px; }
+      .menu-label { padding: 10px 18px 6px; }
+      .nav-list { flex-direction: row; flex-wrap: wrap; gap: 6px; padding: 0 14px 12px; }
+      .nav-item { padding: 8px 12px; font-size: 13px; }
+      .sidebar-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 18px; }
+      .role-badge { margin-bottom: 0; flex: 1 1 200px; }
+      .btn-logout { width: auto; min-width: 100px; }
+      .application-layout,
+      .kaprodi-dashboard-panels,
+      .kaprodi-review-layout,
+      .lapangan-data-layout,
+      .dosen-logbook-layout,
+      .dosen-consult-layout { grid-template-columns: 1fr; }
+    }
     @media (max-width: 900px) {
       .login-wrapper { grid-template-columns: 1fr; grid-template-rows: 230px auto; }
-      .login-hero { order: 0; min-height: 230px; padding: 26px 24px; }
+      .login-hero { order: 0; min-height: 230px; padding: 26px 24px; background-position: center top; }
       .login-panel { order: 1; padding: 34px 24px; }
       .login-brand { margin-bottom: 26px; }
       .hero-copy h1 { font-size: clamp(29px, 5vw, 40px); }
@@ -2053,25 +2152,26 @@
 
         <form id="loginForm">
           <div class="form-group">
-            <label for="loginUsername">Username</label>
+            <label for="loginUsername">Email Akun</label>
             <input id="loginUsername" type="email" placeholder="nama@gmail.com" autocomplete="username" inputmode="email" required />
           </div>
           <div class="form-group">
-            <label for="loginPassword">Password</label>
+            <label for="loginPassword">Password (angka 1–8 digit)</label>
             <input id="loginPassword" type="password" placeholder="Masukkan password angka" autocomplete="current-password" inputmode="numeric" pattern="[0-9]{1,8}" maxlength="8" required />
           </div>
           <div class="form-group">
-            <label for="loginRole">Role user</label>
+            <label for="loginRole">Role Pengguna</label>
             <select id="loginRole" required>
               <option value="" selected disabled>Pilih role</option>
               <option value="admin">Admin</option>
               <option value="kaprodi">Kaprodi</option>
               <option value="mahasiswa">Mahasiswa</option>
-              <option value="lapangan">Doslap</option>
-              <option value="dosen">Dospem</option>
+              <option value="lapangan">Pembimbing Lapangan (Doslap)</option>
+              <option value="dosen">Dosen Pembimbing (Dospem)</option>
             </select>
           </div>
           <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">Masuk</button>
+          <p class="helper-text" style="text-align:center;margin-top:10px;">Gunakan profil Chrome/browser berbeda bila membuka beberapa role sekaligus.</p>
         </form>
       </div>
       <p class="login-copyright">MAGANGIN · Universitas Muhammadiyah Surakarta</p>
@@ -2099,6 +2199,7 @@
         <div class="role-badge">
           <div class="tag" id="sidebarRoleTag">PROTOTIP</div>
           <div class="user" id="sidebarUserName">User</div>
+          <div class="sidebar-email" id="sidebarUserEmail"></div>
           <div class="role-profile-meta" id="sidebarProfileMeta" hidden></div>
         </div>
         <button class="btn-logout" onclick="logout()">Keluar</button>
@@ -2247,6 +2348,7 @@
       surat: [],
       mahasiswaBimbingan: [],
       kaprodiMahasiswa: [],
+      adminMonitoring: [],
       supervision: { dosenName: "", dosenEmail: "", lapanganName: "", perusahaan: "", posisi: "", periode: "" }
     };
 
@@ -3289,11 +3391,122 @@
         }).filter(grade => grade.studentId > 0);
     }
 
+    async function loadAdminMonitoringFromSupabase() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session || currentUser?.role !== "admin") return;
+
+      const [
+        profilesRes,
+        appsRes,
+        lettersRes,
+        logbooksRes,
+        consultsRes,
+        reportsRes,
+        placementsRes,
+        schedulesRes,
+        gradesRes
+      ] = await Promise.all([
+        supabaseClient.from("profiles").select("id,nama,email,nim,program_studi,role").order("nama", { ascending: true }),
+        supabaseClient.from("pengajuan_magang").select("id,mahasiswa_id,perusahaan,posisi,status,created_at").order("created_at", { ascending: false }),
+        supabaseClient.from("surat_magang").select("id,mahasiswa_id,jenis,status"),
+        supabaseClient.from("logbook").select("id,mahasiswa_id"),
+        supabaseClient.from("konsultasi").select("id,mahasiswa_id"),
+        supabaseClient.from("laporan").select("id,mahasiswa_id,status,versi,created_at").order("created_at", { ascending: false }),
+        supabaseClient.from("penempatan_magang").select("id,mahasiswa_id,status"),
+        supabaseClient.from("jadwal_seminar").select("mahasiswa_id,tanggal_seminar"),
+        supabaseClient.from("penilaian").select("mahasiswa_id,jenis,nilai_akhir")
+      ]);
+
+      if (profilesRes.error) {
+        console.error("Gagal memuat monitoring admin:", profilesRes.error);
+        state.adminMonitoring = [];
+        return;
+      }
+
+      const mahasiswaProfiles = (profilesRes.data || []).filter(p => normalizeRoleValue(p.role) === "mahasiswa");
+      const latestByStudent = rows => {
+        const map = new Map();
+        (rows || []).forEach(r => { if (r.mahasiswa_id && !map.has(r.mahasiswa_id)) map.set(r.mahasiswa_id, r); });
+        return map;
+      };
+      const countByStudent = rows => {
+        const map = new Map();
+        (rows || []).forEach(r => {
+          if (!r.mahasiswa_id) return;
+          map.set(r.mahasiswa_id, (map.get(r.mahasiswa_id) || 0) + 1);
+        });
+        return map;
+      };
+
+      const appByStudent = latestByStudent(appsRes.data);
+      const reportByStudent = latestByStudent(reportsRes.data);
+      const placementByStudent = latestByStudent(placementsRes.data);
+      const scheduleByStudent = new Map((schedulesRes.data || []).map(s => [s.mahasiswa_id, s.tanggal_seminar]));
+      const letterCount = countByStudent(lettersRes.data);
+      const logbookCount = countByStudent(logbooksRes.data);
+      const consultCount = countByStudent(consultsRes.data);
+      const gradeLapByStudent = new Map((gradesRes.data || []).filter(g => g.jenis === "lapangan").map(g => [g.mahasiswa_id, g.nilai_akhir]));
+      const gradeSemByStudent = new Map((gradesRes.data || []).filter(g => g.jenis === "seminar").map(g => [g.mahasiswa_id, g.nilai_akhir]));
+
+      state.adminMonitoring = mahasiswaProfiles.map(m => {
+        const app = appByStudent.get(m.id) || null;
+        const rep = reportByStudent.get(m.id) || null;
+        const plc = placementByStudent.get(m.id) || null;
+        const appStatus = app?.status || "";
+        const repStatus = rep?.status || "";
+        const hasApprovedApp = /setuju|diterima/i.test(appStatus);
+        const hasLetters = (letterCount.get(m.id) || 0) > 0;
+        const hasLogbook = (logbookCount.get(m.id) || 0) > 0;
+        const hasConsult = (consultCount.get(m.id) || 0) > 0;
+        const hasReport = Boolean(rep);
+        const hasBothReportReviews = /disetujui lapangan|siap seminar|selesai seminar/i.test(repStatus);
+        const hasDosenReportReview = hasBothReportReviews || /disetujui dosen/i.test(repStatus);
+        const hasGradeLap = gradeLapByStudent.has(m.id);
+        const hasGradeSem = gradeSemByStudent.has(m.id);
+        const stages = [
+          { key: "pengajuan", label: "Pengajuan Disetujui", state: hasApprovedApp ? "done" : app ? "progress" : "pending" },
+          { key: "surat", label: "Surat Magang", state: hasLetters ? "done" : "pending" },
+          { key: "logbook", label: "Logbook", state: hasLogbook ? "done" : "pending" },
+          { key: "konsultasi", label: "Konsultasi", state: hasConsult ? "done" : "pending" },
+          { key: "laporan", label: "Unggah Laporan", state: hasReport ? "done" : "pending" },
+          { key: "review", label: "Review Dosen & Lapangan", state: hasBothReportReviews ? "done" : (hasDosenReportReview || /revisi/i.test(repStatus)) ? "progress" : "pending" },
+          { key: "nilai_lapangan", label: "Nilai Lapangan", state: hasGradeLap ? "done" : "pending" },
+          { key: "nilai_seminar", label: "Nilai Seminar", state: hasGradeSem ? "done" : "pending" }
+        ];
+        const doneCount = stages.filter(s => s.state === "done").length;
+        const anyStarted = Boolean(app || hasLetters || hasLogbook || hasConsult || hasReport || hasGradeLap || hasGradeSem || plc);
+        return {
+          id: m.id,
+          nama: m.nama || m.email || "Mahasiswa",
+          email: m.email || "",
+          nim: m.nim || "",
+          prodi: m.program_studi || "Informatika",
+          perusahaan: app?.perusahaan || "",
+          pengajuanStatus: appStatus || "Belum diajukan",
+          laporanStatus: repStatus || "Belum diunggah",
+          suratCount: letterCount.get(m.id) || 0,
+          logbookCount: logbookCount.get(m.id) || 0,
+          konsultasiCount: consultCount.get(m.id) || 0,
+          tanggalSeminar: scheduleByStudent.get(m.id) || "",
+          nilaiLapangan: gradeLapByStudent.get(m.id) ?? null,
+          nilaiSeminar: gradeSemByStudent.get(m.id) ?? null,
+          stages,
+          doneCount,
+          totalStages: stages.length,
+          missing: stages.filter(s => s.state !== "done").map(s => s.label),
+          overall: doneCount === stages.length ? "selesai" : anyStarted ? "berjalan" : "belum"
+        };
+      });
+    }
+
     async function loadAllDataForCurrentUser() {
       if (!currentUser) return;
       const role = currentUser.role;
       if (role === "admin") {
-        await loadOpportunitiesFromSupabase();
+        await Promise.all([
+          loadOpportunitiesFromSupabase(),
+          loadAdminMonitoringFromSupabase()
+        ]);
       } else if (role === "kaprodi") {
         await Promise.all([
           loadApplicationsFromSupabase("kaprodi"),
@@ -3562,9 +3775,9 @@
 
     function badgeClass(status) {
       const s = (status || "").toLowerCase();
+      if (s.includes("tolak") || s.includes("revisi") || s.includes("perbaikan")) return "badge-danger";
       if (s.includes("setuju") || s.includes("diterima") || s.includes("aktif") || s.includes("selesai") || s.includes("tersedia")) return "badge-success";
       if (s.includes("tunggu") || s.includes("menunggu") || s.includes("belum")) return "badge-warn";
-      if (s.includes("revisi") || s.includes("perbaikan")) return "badge-danger";
       if (s.includes("draft")) return "badge-neutral";
       return "badge-info";
     }
@@ -3709,6 +3922,8 @@
       document.getElementById("appShell").classList.add("active");
       document.getElementById("sidebarRoleTag").textContent = user.roleLabel.toUpperCase();
       document.getElementById("sidebarUserName").textContent = user.name;
+      const sidebarEmail = document.getElementById("sidebarUserEmail");
+      if (sidebarEmail) sidebarEmail.textContent = user.email || "";
       const profileMeta = document.getElementById("sidebarProfileMeta");
       profileMeta.hidden = user.role !== "lapangan";
       profileMeta.textContent = user.role === "lapangan"
@@ -3737,6 +3952,7 @@
 
     async function logout() {
       stopRealtimeSubscriptions();
+      signedPreviewCache.clear();
       await supabaseClient.auth.signOut();
       currentUser = null;
       state = structuredClone(DEFAULT_STATE);
@@ -3889,14 +4105,26 @@
             </div>
 
             <div class="card">
-              <h3>Progress Magang</h3>
-              <div class="card-sub">Ringkasan tahapan kegiatan</div>
+              <div class="card-header-flex">
+                <div>
+                  <h3>Progress End-to-End Magang</h3>
+                  <div class="card-sub" style="margin-bottom:0;">Dihitung langsung dari data Supabase Anda</div>
+                </div>
+                <span class="badge ${appDone && state.logbooks.length > 0 && msgCount > 0 && reportStage.step >= 4 && state.nilaiLapangan.nilaiAkhir !== "" && state.nilaiLapangan.nilaiAkhir !== null ? "badge-success" : "badge-info"}">${(() => {
+                  const hasLap = Boolean(state.laporan.fileName);
+                  const hasRev = reportStage.step >= 3;
+                  const hasNL = state.nilaiLapangan.nilaiAkhir !== "" && state.nilaiLapangan.nilaiAkhir !== null && state.nilaiLapangan.nilaiAkhir !== undefined;
+                  const hasNS = state.nilaiSeminar.finalScore !== "" && state.nilaiSeminar.finalScore !== null && state.nilaiSeminar.finalScore !== undefined;
+                  const done = [appDone, state.logbooks.length > 0, msgCount > 0, hasLap, hasRev, hasNL, hasNS].filter(Boolean).length;
+                  return `${done}/7 tahap`;
+                })()}</span>
+              </div>
               <div class="steps">
-                <div class="step-item ${appStatus !== "Belum diajukan" ? "done" : "active"}"><div class="step-dot">1</div> Pengajuan magang</div>
+                <div class="step-item ${appStatus !== "Belum diajukan" ? "done" : "active"}"><div class="step-dot">1</div> Pengajuan magang (${escapeHtml(appStatus)})</div>
                 <div class="step-item ${appDone ? "done" : appStatus !== "Belum diajukan" ? "active" : ""}"><div class="step-dot">2</div> Verifikasi Kaprodi</div>
-                <div class="step-item ${state.logbooks.length > 0 ? "done" : appDone ? "active" : ""}"><div class="step-dot">3</div> Pelaksanaan &amp; Logbook</div>
-                <div class="step-item ${reportStage.step >= 3 ? "done" : reportStage.step >= 1 ? "active" : ""}"><div class="step-dot">4</div> Laporan akhir</div>
-                <div class="step-item ${reportStage.step >= 4 ? "done" : reportStage.step === 3 ? "active" : ""}"><div class="step-dot">5</div> Seminar &amp; Penilaian</div>
+                <div class="step-item ${state.logbooks.length > 0 ? "done" : appDone ? "active" : ""}"><div class="step-dot">3</div> Logbook (${state.logbooks.length} entri) &amp; Konsultasi (${msgCount} pesan)</div>
+                <div class="step-item ${reportStage.step >= 3 ? "done" : reportStage.step >= 1 ? "active" : ""}"><div class="step-dot">4</div> Laporan &amp; Persetujuan (${escapeHtml(reportStage.label)})</div>
+                <div class="step-item ${reportStage.step >= 4 && state.nilaiLapangan.nilaiAkhir !== "" && state.nilaiLapangan.nilaiAkhir !== null ? "done" : reportStage.step >= 3 ? "active" : ""}"><div class="step-dot">5</div> Penilaian Lapangan &amp; Seminar</div>
               </div>
               <div class="actions" style="margin-top:14px;">
                 <button class="btn btn-primary btn-sm" onclick="navigate('pengajuan')">Lihat pengajuan →</button>
@@ -4200,7 +4428,7 @@
 
       if (page === "konsultasi") {
         const dosenName = state.supervision?.dosenName || state.konsultasi[0]?.dosen || DEFAULT_DOSEN_PEMBIMBING;
-        setHeader("Konsultasi", `Percakapan dengan ${dosenName}.`);
+        setHeader("Konsultasi", `Khusus percakapan langsung dengan Dosen Pembimbing (${dosenName}).`);
         const activeConsultation = state.konsultasi.find(item => Number(item.id) === Number(activeKonsultasiId))
           || state.konsultasi[0]
           || { id: 1, topik: "Konsultasi magang", dosen: dosenName, messages: [] };
@@ -5162,14 +5390,19 @@
       if (!students.length) return `<div class="dosen-empty">Belum ada mahasiswa yang ditugaskan kepada akun ini.</div>`;
       return `
         <div class="dosen-table-wrap"><table>
-          <thead><tr><th>Nama mahasiswa</th><th>Perusahaan</th><th>Logbook terakhir</th><th>Jumlah catatan</th><th>Laporan</th><th>Seminar</th></tr></thead>
+          <thead><tr><th>Nama mahasiswa</th><th>Perusahaan</th><th>Logbook terakhir</th><th>Jumlah catatan</th><th>Laporan</th><th>Seminar</th><th>Progres</th></tr></thead>
           <tbody>${students.map(student => {
             const logs = dosenGetStudentLogbooks(student.id);
             const latestLog = logs[0];
             const report = dosenGetReport(student.id);
             const seminar = dosenGetSeminar(student.id);
             const grade = dosenGetSeminarGrade(student.id);
-            const seminarStatus = grade ? "Sudah dinilai" : seminar.date ? dosenFormatDate(seminar.date) : "Belum dijadwalkan";
+            const thread = dosenGetConsultation(student.id);
+            const hasChat = Boolean(thread && Array.isArray(thread.messages) && thread.messages.length > 0);
+            const hasLap = Boolean(report && report.fileName);
+            const hasDosenOk = Boolean(report && report.latestDecision === "Disetujui");
+            const doneSteps = [logs.length > 0, hasChat, hasLap, hasDosenOk, Boolean(seminar.date), Boolean(grade)].filter(Boolean).length;
+            const pct = Math.round((doneSteps / 6) * 100);
             return `<tr class="dosen-click-row" tabindex="0" onclick="dosenOpenStudent(${Number(student.id)})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();dosenOpenStudent(${Number(student.id)})}">
               <td><strong>${escapeHtml(student.nama)}</strong><div class="stat-note">${escapeHtml(student.nim)}</div></td>
               <td>${escapeHtml(student.perusahaan)}</td>
@@ -5177,6 +5410,7 @@
               <td>${logs.length}</td>
               <td>${dosenBadge(dosenGetReportStatus(report))}</td>
               <td>${grade ? dosenBadge("Sudah dinilai") : seminar.date ? escapeHtml(dosenFormatDate(seminar.date)) : dosenBadge("Belum dijadwalkan")}</td>
+              <td><div class="e2e-progress-wrap"><div class="e2e-progress-bar"><div class="e2e-progress-fill ${doneSteps === 6 ? "done" : ""}" style="width:${pct}%"></div></div><span class="e2e-progress-text">${doneSteps}/6</span></div></td>
             </tr>`;
           }).join("")}</tbody>
         </table></div>
@@ -5975,8 +6209,13 @@
                   <span class="badge ${badgeClass(selectedStage.label)}">${escapeHtml(selectedStage.label)}</span>
                 </div>
                 <div class="card-sub">${escapeHtml(selected.mahasiswa || "Mahasiswa")} · Versi ${Number(selected.versi || 1)}</div>
+                <div class="flow-steps-inline" aria-label="Alur status laporan">
+                  <span class="e2e-chip ${selectedStage.step >= 1 ? "done" : "pending"}">1. Diunggah</span>
+                  <span class="e2e-chip ${selectedStage.step >= 2 ? "done" : selectedStage.code === "revisi" ? "progress" : "pending"}">2. Review Dosen</span>
+                  <span class="e2e-chip ${isLapanganApproved(selected) ? "done" : selectedStage.step === 2 ? "progress" : "pending"}">3. Persetujuan Lapangan</span>
+                  <span class="e2e-chip ${selectedStage.code === "selesai" ? "done" : selectedStage.code === "seminar" ? "progress" : "pending"}">4. Seminar</span>
+                </div>
                 <div class="info-box">
-                  <p><strong>Alur:</strong> Diunggah &gt; Review Dosen Pembimbing &gt; Persetujuan Pembimbing Lapangan &gt; Seminar</p>
                   <p><strong>Tanggal unggah:</strong> ${escapeHtml(formatLapanganDate(selected.tanggalUnggah))}</p>
                   <p><strong>Catatan mahasiswa:</strong> ${escapeHtml(selected.catatanMhs || "Tidak ada catatan.")}</p>
                   <p><strong>Catatan dosen pembimbing:</strong> ${escapeHtml(selected.catatanDosen || "Belum ada catatan.")}</p>
@@ -6472,7 +6711,7 @@
         const students = getKaprodiStudents();
         const pending = students.filter(student => student.statusVerifikasi === "Menunggu Verifikasi");
         const active = students.filter(student => student.statusMahasiswa === "Sedang Magang");
-        const notStarted = students.filter(student => student.statusMahasiswa === "Belum Mulai");
+        const approvedCount = students.filter(student => student.statusVerifikasi === "Disetujui").length;
         const letters = Array.isArray(state.surat) ? state.surat : [];
         setHeader("Dashboard", "Pantau status pengajuan dan kegiatan magang mahasiswa program studi.");
         return `
@@ -6483,14 +6722,14 @@
               <div class="stat-note">Klik untuk melihat daftar mahasiswa</div>
             </button>
             <button type="button" class="card kaprodi-stat-card" onclick="openKaprodiStudentList('Sedang Magang')">
-              <div class="stat-label">Sedang Magang</div>
+              <div class="stat-label">Pengajuan Disetujui</div>
               <div class="stat-value">${active.length}</div>
-              <div class="stat-note">Klik untuk melihat daftar mahasiswa</div>
+              <div class="stat-note">Mahasiswa siap magang / sedang magang</div>
             </button>
-            <button type="button" class="card kaprodi-stat-card" onclick="openKaprodiStudentList('Belum Mulai')">
-              <div class="stat-label">Belum Mulai</div>
-              <div class="stat-value">${notStarted.length}</div>
-              <div class="stat-note">Klik untuk melihat daftar mahasiswa</div>
+            <button type="button" class="card kaprodi-stat-card" onclick="navigate('surat')">
+              <div class="stat-label">Surat Diproses</div>
+              <div class="stat-value">${letters.length}</div>
+              <div class="stat-note">${approvedCount} pengajuan siap dibuatkan surat</div>
             </button>
           </div>
           <div class="kaprodi-dashboard-panels">
@@ -7079,12 +7318,102 @@
     }
 
     /* ================= 5. ADMIN ================= */
+    function renderEndToEndMonitoringCard() {
+      const rows = Array.isArray(state.adminMonitoring) ? state.adminMonitoring : [];
+      const total = rows.length;
+      const doneAll = rows.filter(r => r.overall === "selesai").length;
+      const inProgress = rows.filter(r => r.overall === "berjalan").length;
+      const notStarted = rows.filter(r => r.overall === "belum").length;
+      const stageDefs = [
+        { key: "pengajuan", label: "Pengajuan Disetujui" },
+        { key: "surat", label: "Surat Magang" },
+        { key: "logbook", label: "Logbook" },
+        { key: "konsultasi", label: "Konsultasi" },
+        { key: "laporan", label: "Unggah Laporan" },
+        { key: "review", label: "Review Dosen & Lapangan" },
+        { key: "nilai_lapangan", label: "Nilai Lapangan" },
+        { key: "nilai_seminar", label: "Nilai Seminar" }
+      ];
+      return `
+        <section class="card">
+          <div class="card-header-flex" style="flex-wrap:wrap;">
+            <div>
+              <h3>Monitoring Proses End-to-End (Data Live)</h3>
+              <div class="card-sub" style="margin-bottom:0;">Jumlah tahap selesai dan belum selesai dihitung langsung dari database Supabase (update otomatis tanpa refresh).</div>
+            </div>
+            <span class="badge ${doneAll === total && total > 0 ? "badge-success" : "badge-info"}">${doneAll}/${total} selesai penuh</span>
+          </div>
+          <div class="e2e-kpi-grid">
+            <div class="e2e-kpi-box neutral">
+              <div class="e2e-kpi-label">Total Mahasiswa</div>
+              <div class="e2e-kpi-value">${total}</div>
+              <div class="e2e-kpi-note">Terdaftar di tabel profiles</div>
+            </div>
+            <div class="e2e-kpi-box done">
+              <div class="e2e-kpi-label">Selesai End-to-End</div>
+              <div class="e2e-kpi-value">${doneAll}</div>
+              <div class="e2e-kpi-note">Semua 8/8 tahap tuntas</div>
+            </div>
+            <div class="e2e-kpi-box warn">
+              <div class="e2e-kpi-label">Belum Selesai (Proses)</div>
+              <div class="e2e-kpi-value">${inProgress}</div>
+              <div class="e2e-kpi-note">Sebagian tahap masih berjalan</div>
+            </div>
+            <div class="e2e-kpi-box neutral">
+              <div class="e2e-kpi-label">Belum Mulai</div>
+              <div class="e2e-kpi-value">${notStarted}</div>
+              <div class="e2e-kpi-note">0/8 tahap tercatat</div>
+            </div>
+          </div>
+          <div class="e2e-stage-grid">
+            ${stageDefs.map(def => {
+              const done = rows.filter(r => r.stages.find(s => s.key === def.key)?.state === "done").length;
+              const undone = Math.max(0, total - done);
+              return `<div class="e2e-stage-card">
+                <div class="e2e-stage-name">${escapeHtml(def.label)}</div>
+                <div class="e2e-stage-counts"><strong>${done} selesai</strong> · ${undone} belum</div>
+              </div>`;
+            }).join("")}
+          </div>
+          ${rows.length ? `
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Mahasiswa</th><th>Progres</th><th>Tahapan</th><th>Yang Belum Selesai</th></tr>
+                </thead>
+                <tbody>
+                  ${rows.map(r => {
+                    const pct = Math.round((r.doneCount / r.totalStages) * 100);
+                    return `<tr>
+                      <td><strong>${escapeHtml(r.nama)}</strong><div class="stat-note">${escapeHtml(r.nim || r.email)}</div></td>
+                      <td>
+                        <div class="e2e-progress-wrap">
+                          <div class="e2e-progress-bar"><div class="e2e-progress-fill ${r.overall === "selesai" ? "done" : ""}" style="width:${pct}%"></div></div>
+                          <span class="e2e-progress-text">${r.doneCount}/${r.totalStages} (${pct}%)</span>
+                        </div>
+                      </td>
+                      <td>
+                        <div class="e2e-chip-list">
+                          ${r.stages.map(s => `<span class="e2e-chip ${s.state}">${s.state === "done" ? "✓" : s.state === "progress" ? "…" : "–"} ${escapeHtml(s.label)}</span>`).join("")}
+                        </div>
+                      </td>
+                      <td>${r.missing.length ? escapeHtml(r.missing.join(", ")) : `<span class="badge badge-success">Lengkap</span>`}</td>
+                    </tr>`;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          ` : `<div class="helper-text">Belum ada akun mahasiswa di database.</div>`}
+        </section>
+      `;
+    }
+
     function renderAdminRekap() {
       const opportunities = getAllOpportunities();
       return `
+        ${renderEndToEndMonitoringCard()}
         <div class="card">
           <h3>Rekap Informasi Lowongan Eksternal</h3>
-          <h3>Daftar semua informasi lowongan</h3>
           <div class="card-sub">Ringkasan posisi, perusahaan, dan batas pendaftaran. Buka Detail untuk melihat informasi lengkap lowongan.</div>
           ${opportunities.length ? `
             <div class="report-detail-table">
@@ -7160,14 +7489,17 @@
             <h3>${summary.title}</h3>
             <div class="card-sub">${summary.description}</div>
             ${summary.rows.length ? `
+              <div class="table-wrap">
               <table>
                 <thead><tr>${summary.headers.map(header => `<th>${header}</th>`).join("")}</tr></thead>
                 <tbody>
                   ${summary.rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")}
                 </tbody>
               </table>
+              </div>
             ` : `<div class="helper-text">Belum ada lowongan di database. Klik Kelola Peluang untuk menambah.</div>`}
           </div>
+          ${renderEndToEndMonitoringCard()}
         `;
       }
 

@@ -55,3 +55,6 @@ app.*.map.json
 # Local notes & demo txt files (keep CMakeLists.txt for Flutter builds)
 *.txt
 !CMakeLists.txt
+
+# Local sample demo PDFs (keep repo lightweight)
+Data/contoh_pdf/
